@@ -1,120 +1,111 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+
+const img = (name) => `/img/${name}.webp`
 
 const galleries = {
   capacetes: [
-    '/IMG_0508.JPEG',
-    '/IMG_0510.JPEG',
-    '/IMG_0519.JPEG',
-    '/IMG_0547.JPEG',
-    '/IMG_0725.JPEG',
-    '/IMG_0726.JPEG',
-    '/IMG_0728.JPEG',
-    '/IMG_0727.JPEG',
-    '/IMG_0734.JPEG',
-    '/IMG_0735.JPEG',
-    '/IMG_0736.JPEG',
-    '/IMG_0737.JPEG',
-    '/IMG_1646.JPEG',
-    '/IMG_1647.JPEG',
-    '/IMG_1648.JPEG',
-    '/IMG_1649.JPEG',
-    '/IMG_1650.JPEG',
-    '/IMG_8488.JPEG',
-    '/IMG_8491.JPEG',
-    '/IMG_8492.JPEG',
-    '/IMG_8495.JPEG',
-    '/IMG_8502.JPEG',
-    '/IMG_8318.JPEG',
-    '/IMG_8323.JPEG',
-    '/IMG_8325.JPEG',
-    '/IMG_3548.PNG',
-    '/IMG_3546.PNG',
-    '/IMG_3545.PNG',
-    '/IMG_3479.JPEG',
-    '/IMG_3480.JPEG',
-    '/IMG_3481.JPEG',
-    '/IMG_3483.JPEG',
-    '/IMG_3485.JPEG'
-  ],
+    'img_0508', 'img_0510', 'img_0519', 'img_0547', 'img_0725', 'img_0726', 'img_0728',
+    'img_0727', 'img_0734', 'img_0735', 'img_0736', 'img_0737', 'img_1646', 'img_1647',
+    'img_1648', 'img_1649', 'img_1650', 'img_8488', 'img_8491', 'img_8492', 'img_8495',
+    'img_8502', 'img_8318', 'img_8323', 'img_8325', 'img_3548', 'img_3546', 'img_3545',
+    'img_3479', 'img_3480', 'img_3481', 'img_3483', 'img_3485',
+  ].map(img),
   bikes: [
-    '/IMG_6746.JPEG',
-    '/IMG_6744.JPEG',
-    '/IMG_6741.JPEG',
-    '/IMG_6740.JPEG',
-    '/IMG_6737.JPEG',
-    '/IMG_6734.JPEG',
-    '/IMG_6731.JPEG',
-    '/IMG_6725.JPEG',
-    '/IMG_6720.JPEG',
-    '/IMG_2783.JPEG',
-    '/IMG_2784.JPEG',
-    '/IMG_2786.JPEG',
-    '/IMG_2627.JPEG'
-  ],
+    'img_6746', 'img_6744', 'img_6741', 'img_6740', 'img_6737', 'img_6734', 'img_6731',
+    'img_6725', 'img_6720', 'img_2783', 'img_2784', 'img_2786', 'img_2627',
+  ].map(img),
   componentes: [
-    '/IMG_2881.JPEG',
-    '/IMG_2882.JPEG',
-    '/IMG_2883.JPEG',
-    '/IMG_2884.JPEG',
-    '/IMG_8505.JPEG',
-    '/IMG_8520.JPEG',
-    '/IMG_8525.JPEG',
-    '/IMG_8528.JPEG',
-    '/IMG_8532.JPEG'
-  ]
+    'img_2881', 'img_2882', 'img_2883', 'img_2884', 'img_8505', 'img_8520', 'img_8525',
+    'img_8528', 'img_8532',
+  ].map(img),
 }
 
 const services = [
   {
-    title: "Capacetes",
-    description: "Pintura customizada para capacetes de motocross e downhill com acabamento em verniz alto brilho.",
-    image: "/IMG_3479.JPEG",
-    galleryKey: "capacetes"
+    title: 'Capacetes',
+    description: 'Pintura customizada para capacetes de motocross e downhill com acabamento em verniz alto brilho.',
+    image: img('img_3479-thumb'),
+    galleryKey: 'capacetes',
   },
   {
-    title: "Bikes",
-    description: "Personalização completa de quadros e componentes com designs exclusivos e alta durabilidade.",
-    image: "/IMG_2785.JPEG",
-    galleryKey: "bikes"
+    title: 'Bikes',
+    description: 'Personalização completa de quadros e componentes com designs exclusivos e alta durabilidade.',
+    image: img('img_2785-thumb'),
+    galleryKey: 'bikes',
   },
   {
-    title: "Componentes",
-    description: "Detalhes que fazem a diferença. Pintura de peças e acessórios com precisão e acabamento premium.",
-    image: "/IMG_2911.JPEG",
-    galleryKey: "componentes"
-  }
+    title: 'Componentes',
+    description: 'Detalhes que fazem a diferença. Pintura de peças e acessórios com precisão e acabamento premium.',
+    image: img('img_2911-thumb'),
+    galleryKey: 'componentes',
+  },
 ]
 
 function Services() {
   const [openGallery, setOpenGallery] = useState(null)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  const touchStartX = useRef(null)
+
+  const images = openGallery ? galleries[openGallery] : []
+  const title = services.find((s) => s.galleryKey === openGallery)?.title
 
   const openModal = (galleryKey) => {
     setOpenGallery(galleryKey)
     setCurrentImageIndex(0)
   }
 
-  const closeModal = () => {
-    setOpenGallery(null)
-  }
+  const closeModal = useCallback(() => setOpenGallery(null), [])
 
-  const nextImage = (e) => {
-    e.stopPropagation()
-    const images = galleries[openGallery]
+  const nextImage = useCallback(() => {
     setCurrentImageIndex((prev) => (prev + 1) % images.length)
-  }
+  }, [images.length])
 
-  const prevImage = (e) => {
-    e.stopPropagation()
-    const images = galleries[openGallery]
+  const prevImage = useCallback(() => {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length)
+  }, [images.length])
+
+  // Teclado (setas / Esc) e trava o scroll da página com a galeria aberta
+  useEffect(() => {
+    if (!openGallery) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeModal()
+      else if (e.key === 'ArrowRight') nextImage()
+      else if (e.key === 'ArrowLeft') prevImage()
+    }
+    window.addEventListener('keydown', onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [openGallery, closeModal, nextImage, prevImage])
+
+  // Pré-carrega a próxima e a anterior para a navegação ficar instantânea
+  useEffect(() => {
+    if (!openGallery || images.length < 2) return
+    ;[1, -1].forEach((offset) => {
+      const preload = new Image()
+      preload.src = images[(currentImageIndex + offset + images.length) % images.length]
+    })
+  }, [openGallery, currentImageIndex, images])
+
+  // Swipe no celular
+  const onTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX
+  }
+  const onTouchEnd = (e) => {
+    if (touchStartX.current === null) return
+    const delta = e.changedTouches[0].clientX - touchStartX.current
+    if (Math.abs(delta) > 50) (delta < 0 ? nextImage : prevImage)()
+    touchStartX.current = null
   }
 
   return (
     <section id="servicos" className="py-24 bg-white relative">
       {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
+      <div className="absolute inset-0 opacity-5" aria-hidden="true">
         <div className="absolute top-0 left-0 w-full h-full" style={{
           backgroundImage: 'repeating-linear-gradient(45deg, #FF5500 0px, #FF5500 2px, transparent 2px, transparent 10px)'
         }}></div>
@@ -134,37 +125,41 @@ function Services() {
 
         {/* Services Grid */}
         <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {services.map((service, index) => (
-            <div
-              key={index}
+          {services.map((service) => (
+            <button
+              type="button"
+              key={service.galleryKey}
               onClick={() => openModal(service.galleryKey)}
-              className="group bg-white border-4 border-black neo-border overflow-hidden cursor-pointer hover:scale-105 hover:-translate-y-2 transition-all duration-300"
+              aria-label={`Ver galeria de ${service.title}`}
+              className="group text-left bg-white border-4 border-black neo-border overflow-hidden cursor-pointer hover:scale-105 hover:-translate-y-2 transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-sixteen-orange"
             >
               {/* Image */}
               <div className="h-48 overflow-hidden">
                 <img
                   src={service.image}
-                  alt={service.title}
+                  alt={`Pintura personalizada — ${service.title}`}
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 />
               </div>
 
               {/* Content */}
               <div className="p-6">
-                {/* Title */}
                 <h3 className="font-display text-3xl text-black mb-4 group-hover:text-sixteen-orange transition-colors">
                   {service.title}
                 </h3>
-
-                {/* Description */}
                 <p className="font-body text-gray-600 leading-relaxed mb-6">
                   {service.description}
                 </p>
-
-                {/* Carbon Fiber Accent */}
+                <p className="font-body text-xs font-bold uppercase tracking-widest text-black group-hover:text-sixteen-orange transition-colors mb-4">
+                  Ver galeria ({galleries[service.galleryKey].length} fotos) →
+                </p>
                 <div className="h-2 bg-carbon-fiber rounded"></div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -177,66 +172,85 @@ function Services() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeModal}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Galeria de ${title}`}
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full h-full flex flex-col items-center justify-center"
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="relative w-full h-full flex flex-col items-center justify-center px-2"
             >
               {/* Close Button */}
               <button
+                type="button"
                 onClick={closeModal}
+                aria-label="Fechar galeria"
                 className="absolute top-4 right-4 w-12 h-12 bg-sixteen-orange border-4 border-black flex items-center justify-center font-display text-2xl font-bold text-black hover:bg-black hover:text-sixteen-orange transition-all z-50"
               >
                 X
               </button>
 
               {/* Main Image Container */}
-              <div className="relative border-4 border-black bg-black/90">
+              <div
+                onClick={(e) => e.stopPropagation()}
+                onTouchStart={onTouchStart}
+                onTouchEnd={onTouchEnd}
+                className="relative border-4 border-black bg-black/90"
+              >
                 <img
-                  src={galleries[openGallery][currentImageIndex]}
-                  alt={`Gallery image ${currentImageIndex + 1}`}
-                  className="max-h-[70vh] w-auto object-contain z-40"
+                  key={images[currentImageIndex]}
+                  src={images[currentImageIndex]}
+                  alt={`${title} — trabalho ${currentImageIndex + 1} de ${images.length}`}
+                  decoding="async"
+                  className="max-h-[70vh] max-w-[calc(100vw-1rem)] w-auto object-contain select-none"
+                  draggable="false"
                 />
 
                 {/* Navigation Arrows */}
                 <button
+                  type="button"
                   onClick={prevImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-black/50 border-4 border-white flex items-center justify-center font-display text-2xl font-bold text-white hover:bg-sixteen-orange transition-all z-50"
+                  aria-label="Foto anterior"
+                  className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-black/50 border-4 border-white flex items-center justify-center font-display text-2xl font-bold text-white hover:bg-sixteen-orange transition-all"
                 >
                   ‹
                 </button>
-
                 <button
+                  type="button"
                   onClick={nextImage}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-black/50 border-4 border-white flex items-center justify-center font-display text-2xl font-bold text-white hover:bg-sixteen-orange transition-all z-50"
+                  aria-label="Próxima foto"
+                  className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-black/50 border-4 border-white flex items-center justify-center font-display text-2xl font-bold text-white hover:bg-sixteen-orange transition-all"
                 >
                   ›
                 </button>
               </div>
 
               {/* Image Counter (Dots) */}
-              <div className="flex flex-row flex-wrap justify-center items-center mt-4 gap-1 sm:gap-2 w-full px-4">
-                {galleries[openGallery].map((_, index) => (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="flex flex-row flex-wrap justify-center items-center mt-4 gap-1 sm:gap-2 w-full px-4"
+              >
+                {images.map((_, index) => (
                   <button
+                    type="button"
                     key={index}
                     onClick={() => setCurrentImageIndex(index)}
+                    aria-label={`Ir para a foto ${index + 1}`}
+                    aria-current={index === currentImageIndex}
                     className={`w-2 h-2 sm:w-3 sm:h-3 border-2 border-black transition-all ${
-                      index === currentImageIndex
-                        ? 'bg-sixteen-orange'
-                        : 'bg-white hover:bg-gray-300'
+                      index === currentImageIndex ? 'bg-sixteen-orange' : 'bg-white hover:bg-gray-300'
                     }`}
                   />
                 ))}
               </div>
 
-              {/* Category Title */}
+              {/* Category Title + counter */}
               <p className="text-center font-body text-sixteen-orange font-bold uppercase tracking-[0.2em] mt-2">
-                {services.find(s => s.galleryKey === openGallery)?.title}
+                {title} <span className="text-white/70">· {currentImageIndex + 1}/{images.length}</span>
               </p>
             </motion.div>
           </motion.div>

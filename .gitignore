@@ -23,3 +23,9 @@ Thumbs.db
 
 # Claude
 .claude/
+
+# Fotos/vídeos originais em alta resolução (fonte do `npm run images`)
+originais/
+
+# Cópia antiga do projeto (era um repositório git aninhado)
+SIXTEEN-DESIGNS/

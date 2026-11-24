@@ -14,8 +14,12 @@ function About() {
           <div className="relative">
             <div className="aspect-square bg-white border-4 border-black neo-border overflow-hidden">
               <img
-                src="/l santos whip.png"
-                alt="Luiz Santos - Artista e Piloto"
+                src="/img/luiz-santos.webp"
+                alt="Luiz Santos, artista e piloto, fazendo um whip de bike"
+                width="800"
+                height="891"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -61,7 +65,7 @@ function About() {
               </div>
               <div className="bg-white border-2 border-black p-2 md:p-4 text-center neo-border-sm">
                 <p className="font-display text-lg md:text-3xl text-sixteen-orange">GARANTIA</p>
-                <p className="font-body text-[10px] md:text-xs uppercase tracking-wider text-gray-600 mt-1">100%</p>
+                <p className="font-body text-[10px] md:text-xs uppercase tracking-wider text-gray-600 mt-1">De Acabamento</p>
               </div>
               <div className="bg-white border-2 border-black p-2 md:p-4 text-center neo-border-sm">
                 <p className="font-display text-lg md:text-3xl text-sixteen-orange">QUALIDADE</p>
